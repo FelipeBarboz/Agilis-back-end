@@ -7,7 +7,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.data.domain.PageRequest;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public class SearchServicesUseCase {
 
@@ -37,9 +40,18 @@ public class SearchServicesUseCase {
                 PageRequest.of(input.page(), input.size())
         );
 
-        List<Item> items = page.getContent()
+        List<ServiceSearchProjection> content = page.getContent();
+        Map<UUID, LocalDateTime> nextSlotsByService = findNextAvailableSlotUseCase.executeBatch(
+                content.stream()
+                        .map(p -> new FindNextAvailableSlotUseCase.ServiceTarget(
+                                p.getId(), p.getStoreId(), p.getDurationMinutes() != null ? p.getDurationMinutes() : 0
+                        ))
+                        .toList()
+        );
+
+        List<Item> items = content
                 .stream()
-                .map(this::toItem)
+                .map(p -> toItem(p, nextSlotsByService.get(p.getId())))
                 .toList();
 
         return new Output(
@@ -49,12 +61,9 @@ public class SearchServicesUseCase {
         );
     }
 
-    private Item toItem(ServiceSearchProjection p) {
+    private Item toItem(ServiceSearchProjection p, LocalDateTime nextSlotDt) {
 
-        String nextSlot = findNextAvailableSlotUseCase
-                .execute(p.getId().toString())
-                .map(dt -> dt.toString())
-                .orElse(null);
+        String nextSlot = nextSlotDt != null ? nextSlotDt.toString() : null;
 
         return new Item(
                 p.getId().toString(),

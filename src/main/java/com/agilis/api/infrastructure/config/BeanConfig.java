@@ -315,8 +315,22 @@ public class BeanConfig {
     }
 
     @Bean
-    public FindNextAvailableSlotUseCase findNextAvailableSlotUseCase(GetAvailableSlotsUseCase getAvailableSlotsUseCase) {
-        return new FindNextAvailableSlotUseCase(getAvailableSlotsUseCase);
+    public FindNextAvailableSlotUseCase findNextAvailableSlotUseCase(
+            ServiceJpaRepository serviceJpaRepository,
+            StoreMembershipJpaRepository storeMembershipJpaRepository,
+            EmployeeScheduleJpaRepository employeeScheduleJpaRepository,
+            BusinessHoursJpaRepository businessHoursJpaRepository,
+            ScheduleSlotJpaRepository scheduleSlotJpaRepository,
+            BookingJpaRepository bookingJpaRepository
+    ) {
+        return new FindNextAvailableSlotUseCase(
+                serviceJpaRepository,
+                storeMembershipJpaRepository,
+                employeeScheduleJpaRepository,
+                businessHoursJpaRepository,
+                scheduleSlotJpaRepository,
+                bookingJpaRepository
+        );
     }
 
     @Bean

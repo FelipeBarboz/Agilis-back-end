@@ -28,9 +28,9 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
             s.price_type        AS priceType,
             s.duration_minutes  AS durationMinutes,
             s.category          AS category,
-            EXISTS (SELECT 1 FROM service_price_tiers spt WHERE spt.service_id = s.id) AS hasPriceTiers,
-            COALESCE((SELECT AVG(r.rating) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id), 0) AS avgRating,
-            (SELECT COUNT(r.id) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id) AS reviewCount,
+            (spt.service_id IS NOT NULL) AS hasPriceTiers,
+            COALESCE(rev.avg_rating, 0)  AS avgRating,
+            COALESCE(rev.review_count, 0) AS reviewCount,
             su.city             AS city,
             su.state            AS state,
             st.url              AS thumbnailUrl,
@@ -40,6 +40,13 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
         LEFT JOIN store_units su ON su.id = s.unit_id
         LEFT JOIN service_thumbnail st ON st.service_id = s.id
         LEFT JOIN provider_profiles pp ON pp.id = s.store_id
+        LEFT JOIN (SELECT DISTINCT service_id FROM service_price_tiers) spt ON spt.service_id = s.id
+        LEFT JOIN (
+            SELECT b.service_id, AVG(r.rating) AS avg_rating, COUNT(r.id) AS review_count
+            FROM reviews r
+            JOIN bookings b ON b.id = r.booking_id
+            GROUP BY b.service_id
+        ) rev ON rev.service_id = s.id
         WHERE (
             :city IS NULL
             OR su.city ILIKE CONCAT('%', CAST(:city AS text), '%')
@@ -56,13 +63,19 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
           AND (:minPrice IS NULL OR s.price >= :minPrice)
           AND (:maxPrice IS NULL OR s.price <= :maxPrice)
           AND (:category IS NULL OR s.category = :category)
-          AND (:minRating IS NULL OR COALESCE((SELECT AVG(r.rating) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id), 0) >= :minRating)
+          AND (:minRating IS NULL OR COALESCE(rev.avg_rating, 0) >= :minRating)
         ORDER BY avgRating DESC
         """,
             countQuery = """
         SELECT COUNT(s.id)
         FROM services s
         LEFT JOIN store_units su ON su.id = s.unit_id
+        LEFT JOIN (
+            SELECT b.service_id, AVG(r.rating) AS avg_rating
+            FROM reviews r
+            JOIN bookings b ON b.id = r.booking_id
+            GROUP BY b.service_id
+        ) rev ON rev.service_id = s.id
         WHERE (
             :city IS NULL
             OR su.city ILIKE CONCAT('%', CAST(:city AS text), '%')
@@ -79,7 +92,7 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
           AND (:minPrice IS NULL OR s.price >= :minPrice)
           AND (:maxPrice IS NULL OR s.price <= :maxPrice)
           AND (:category IS NULL OR s.category = :category)
-          AND (:minRating IS NULL OR COALESCE((SELECT AVG(r.rating) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id), 0) >= :minRating)
+          AND (:minRating IS NULL OR COALESCE(rev.avg_rating, 0) >= :minRating)
         """,
             nativeQuery = true
     )
@@ -99,15 +112,22 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
             s.id AS id, s.store_id AS storeId, s.unit_id AS unitId, s.title AS title,
             s.description AS description, s.price AS price, s.price_type AS priceType,
             s.duration_minutes AS durationMinutes, s.category AS category,
-            EXISTS (SELECT 1 FROM service_price_tiers spt WHERE spt.service_id = s.id) AS hasPriceTiers,
-            COALESCE((SELECT AVG(r.rating) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id), 0) AS avgRating,
-            (SELECT COUNT(r.id) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id) AS reviewCount,
+            (spt.service_id IS NOT NULL) AS hasPriceTiers,
+            COALESCE(rev.avg_rating, 0) AS avgRating,
+            COALESCE(rev.review_count, 0) AS reviewCount,
             su.city AS city, su.state AS state, st.url AS thumbnailUrl,
             pp.store_name AS storeName, pp.profile_img_url AS storeProfileImgUrl
         FROM services s
         LEFT JOIN store_units su ON su.id = s.unit_id
         LEFT JOIN service_thumbnail st ON st.service_id = s.id
         LEFT JOIN provider_profiles pp ON pp.id = s.store_id
+        LEFT JOIN (SELECT DISTINCT service_id FROM service_price_tiers) spt ON spt.service_id = s.id
+        LEFT JOIN (
+            SELECT b.service_id, AVG(r.rating) AS avg_rating, COUNT(r.id) AS review_count
+            FROM reviews r
+            JOIN bookings b ON b.id = r.booking_id
+            GROUP BY b.service_id
+        ) rev ON rev.service_id = s.id
         ORDER BY s.view_count DESC
         """,
             countQuery = "SELECT COUNT(*) FROM services",
@@ -121,21 +141,29 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
             s.id AS id, s.store_id AS storeId, s.unit_id AS unitId, s.title AS title,
             s.description AS description, s.price AS price, s.price_type AS priceType,
             s.duration_minutes AS durationMinutes, s.category AS category,
-            EXISTS (SELECT 1 FROM service_price_tiers spt WHERE spt.service_id = s.id) AS hasPriceTiers,
-            COALESCE((SELECT AVG(r.rating) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id), 0) AS avgRating,
-            (SELECT COUNT(r.id) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id) AS reviewCount,
+            (spt.service_id IS NOT NULL) AS hasPriceTiers,
+            COALESCE(rev.avg_rating, 0) AS avgRating,
+            COALESCE(rev.review_count, 0) AS reviewCount,
             su.city AS city, su.state AS state, st.url AS thumbnailUrl,
             pp.store_name AS storeName, pp.profile_img_url AS storeProfileImgUrl
         FROM services s
         LEFT JOIN store_units su ON su.id = s.unit_id
         LEFT JOIN service_thumbnail st ON st.service_id = s.id
         LEFT JOIN provider_profiles pp ON pp.id = s.store_id
-        WHERE (SELECT COUNT(r.id) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id) > 0
+        LEFT JOIN (SELECT DISTINCT service_id FROM service_price_tiers) spt ON spt.service_id = s.id
+        JOIN (
+            SELECT b.service_id, AVG(r.rating) AS avg_rating, COUNT(r.id) AS review_count
+            FROM reviews r
+            JOIN bookings b ON b.id = r.booking_id
+            GROUP BY b.service_id
+            HAVING COUNT(r.id) > 0
+        ) rev ON rev.service_id = s.id
         ORDER BY avgRating DESC, reviewCount DESC
         """,
             countQuery = """
-        SELECT COUNT(*) FROM services s
-        WHERE (SELECT COUNT(r.id) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id) > 0
+        SELECT COUNT(DISTINCT b.service_id)
+        FROM reviews r
+        JOIN bookings b ON b.id = r.booking_id
         """,
             nativeQuery = true
     )
@@ -147,16 +175,29 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
             s.id AS id, s.store_id AS storeId, s.unit_id AS unitId, s.title AS title,
             s.description AS description, s.price AS price, s.price_type AS priceType,
             s.duration_minutes AS durationMinutes, s.category AS category,
-            EXISTS (SELECT 1 FROM service_price_tiers spt WHERE spt.service_id = s.id) AS hasPriceTiers,
-            COALESCE((SELECT AVG(r.rating) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id), 0) AS avgRating,
-            (SELECT COUNT(r.id) FROM reviews r JOIN bookings b ON b.id = r.booking_id WHERE b.service_id = s.id) AS reviewCount,
+            (spt.service_id IS NOT NULL) AS hasPriceTiers,
+            COALESCE(rev.avg_rating, 0) AS avgRating,
+            COALESCE(rev.review_count, 0) AS reviewCount,
             su.city AS city, su.state AS state, st.url AS thumbnailUrl,
             pp.store_name AS storeName, pp.profile_img_url AS storeProfileImgUrl,
-            (SELECT COUNT(b2.id) FROM bookings b2 WHERE b2.service_id = s.id AND b2.status != 'CANCELLED') AS hireCount
+            COALESCE(hires.hire_count, 0) AS hireCount
         FROM services s
         LEFT JOIN store_units su ON su.id = s.unit_id
         LEFT JOIN service_thumbnail st ON st.service_id = s.id
         LEFT JOIN provider_profiles pp ON pp.id = s.store_id
+        LEFT JOIN (SELECT DISTINCT service_id FROM service_price_tiers) spt ON spt.service_id = s.id
+        LEFT JOIN (
+            SELECT b.service_id, AVG(r.rating) AS avg_rating, COUNT(r.id) AS review_count
+            FROM reviews r
+            JOIN bookings b ON b.id = r.booking_id
+            GROUP BY b.service_id
+        ) rev ON rev.service_id = s.id
+        LEFT JOIN (
+            SELECT service_id, COUNT(id) AS hire_count
+            FROM bookings
+            WHERE status != 'CANCELLED'
+            GROUP BY service_id
+        ) hires ON hires.service_id = s.id
         ORDER BY hireCount DESC
         """,
             countQuery = "SELECT COUNT(*) FROM services",

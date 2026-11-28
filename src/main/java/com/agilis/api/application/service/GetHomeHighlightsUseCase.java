@@ -7,8 +7,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.function.Function;
+import java.util.Map;
+import java.util.UUID;
 
 public class GetHomeHighlightsUseCase {
 
@@ -29,15 +31,24 @@ public class GetHomeHighlightsUseCase {
             case MOST_HIRED    -> serviceJpaRepository.findMostHired(pageable);
         };
 
-        List<SearchServicesUseCase.Item> items = result.getContent().stream().map(this::toItem).toList();
+        List<ServiceSearchProjection> content = result.getContent();
+        Map<UUID, LocalDateTime> nextSlotsByService = findNextAvailableSlotUseCase.executeBatch(
+                content.stream()
+                        .map(p -> new FindNextAvailableSlotUseCase.ServiceTarget(
+                                p.getId(), p.getStoreId(), p.getDurationMinutes() != null ? p.getDurationMinutes() : 0
+                        ))
+                        .toList()
+        );
+
+        List<SearchServicesUseCase.Item> items = content.stream()
+                .map(p -> toItem(p, nextSlotsByService.get(p.getId())))
+                .toList();
 
         return new Output(items, result.getTotalPages());
     }
 
-    private SearchServicesUseCase.Item toItem(ServiceSearchProjection p) {
-        String nextSlot = findNextAvailableSlotUseCase.execute(p.getId().toString())
-                .map(dt -> dt.toString())
-                .orElse(null);
+    private SearchServicesUseCase.Item toItem(ServiceSearchProjection p, LocalDateTime nextSlotDt) {
+        String nextSlot = nextSlotDt != null ? nextSlotDt.toString() : null;
 
         return new SearchServicesUseCase.Item(
                 p.getId().toString(), p.getStoreId().toString(),
