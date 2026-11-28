@@ -3,6 +3,7 @@ package com.agilis.api.infrastructure.config;
 import com.agilis.api.application.booking.*;
 import com.agilis.api.application.payment.CreatePaymentPreferenceUseCase;
 import com.agilis.api.application.payment.GetPaymentStatusUseCase;
+import com.agilis.api.application.payment.PaymentReconciler;
 import com.agilis.api.application.payment.ProcessPaymentWebhookUseCase;
 import com.agilis.api.domain.payment.PaymentGateway;
 import com.agilis.api.domain.payment.PaymentRepository;
@@ -27,8 +28,10 @@ import com.agilis.api.application.service.*;
 import com.agilis.api.application.support.CreateSupportMessageUseCase;
 import com.agilis.api.application.user.AcceptTermsUseCase;
 import com.agilis.api.application.user.AddAddressUseCase;
+import com.agilis.api.application.user.DeleteUserImageUseCase;
 import com.agilis.api.application.user.GetTermsStatusUseCase;
 import com.agilis.api.application.user.RegisterClientUseCase;
+import com.agilis.api.application.user.SetUserProfileImageUseCase;
 import com.agilis.api.application.user.UpdateAddressUseCase;
 import com.agilis.api.application.user.UpdateUserUseCase;
 import com.agilis.api.domain.booking.BookingDelayRepository;
@@ -50,6 +53,7 @@ import com.agilis.api.domain.support.EmailSender;
 import com.agilis.api.domain.support.SupportMessageRepository;
 import com.agilis.api.domain.user.AddressRepository;
 import com.agilis.api.domain.user.TermsAcceptanceRepository;
+import com.agilis.api.domain.user.UserImageRepository;
 import com.agilis.api.domain.user.UserRepository;
 import com.agilis.api.infrastructure.email.SmtpEmailSender;
 import com.agilis.api.infrastructure.notification.WebhookDispatcherAdapter;
@@ -80,6 +84,8 @@ import com.agilis.api.infrastructure.persistence.user.AddressJpaRepository;
 import com.agilis.api.infrastructure.persistence.user.AddressRepositoryAdapter;
 import com.agilis.api.infrastructure.persistence.user.TermsAcceptanceJpaRepository;
 import com.agilis.api.infrastructure.persistence.user.TermsAcceptanceRepositoryAdapter;
+import com.agilis.api.infrastructure.persistence.user.UserImageJpaRepository;
+import com.agilis.api.infrastructure.persistence.user.UserImageRepositoryAdapter;
 import com.agilis.api.infrastructure.persistence.user.UserJpaRepository;
 import com.agilis.api.infrastructure.persistence.user.UserRepositoryAdapter;
 import com.agilis.api.infrastructure.security.JwtFilter;
@@ -1006,28 +1012,36 @@ public class BeanConfig {
     }
 
     @Bean
-    public ProcessPaymentWebhookUseCase processPaymentWebhookUseCase(
-            PaymentGateway paymentGateway,
+    public PaymentReconciler paymentReconciler(
             PaymentRepository paymentRepository,
             BookingRepository bookingRepository,
             ServiceRepository serviceRepository,
             WebhookDispatcher webhookDispatcher
     ) {
+        return new PaymentReconciler(paymentRepository, bookingRepository, serviceRepository, webhookDispatcher);
+    }
+
+    @Bean
+    public ProcessPaymentWebhookUseCase processPaymentWebhookUseCase(
+            PaymentGateway paymentGateway,
+            BookingRepository bookingRepository,
+            PaymentReconciler paymentReconciler
+    ) {
         return new ProcessPaymentWebhookUseCase(
                 paymentGateway,
-                paymentRepository,
                 bookingRepository,
-                serviceRepository,
-                webhookDispatcher
+                paymentReconciler
         );
     }
 
     @Bean
     public GetPaymentStatusUseCase getPaymentStatusUseCase(
             PaymentRepository paymentRepository,
-            BookingRepository bookingRepository
+            BookingRepository bookingRepository,
+            PaymentGateway paymentGateway,
+            PaymentReconciler paymentReconciler
     ) {
-        return new GetPaymentStatusUseCase(paymentRepository, bookingRepository);
+        return new GetPaymentStatusUseCase(paymentRepository, bookingRepository, paymentGateway, paymentReconciler);
     }
 
     // TERMS & PRIVACY
@@ -1044,6 +1058,25 @@ public class BeanConfig {
     @Bean
     public GetTermsStatusUseCase getTermsStatusUseCase(TermsAcceptanceRepository termsAcceptanceRepository) {
         return new GetTermsStatusUseCase(termsAcceptanceRepository);
+    }
+
+    // USER IMAGES
+    @Bean
+    public UserImageRepository userImageRepository(UserImageJpaRepository jpaRepository) {
+        return new UserImageRepositoryAdapter(jpaRepository);
+    }
+
+    @Bean
+    public SetUserProfileImageUseCase setUserProfileImageUseCase(
+            UserRepository userRepository,
+            UserImageRepository userImageRepository
+    ) {
+        return new SetUserProfileImageUseCase(userRepository, userImageRepository);
+    }
+
+    @Bean
+    public DeleteUserImageUseCase deleteUserImageUseCase(UserImageRepository userImageRepository) {
+        return new DeleteUserImageUseCase(userImageRepository);
     }
 
     // Jwt

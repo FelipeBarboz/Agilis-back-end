@@ -48,11 +48,16 @@ public class PaymentController {
     }
 
     @GetMapping("/booking/{bookingId}")
-    @Operation(summary = "Consulta o status do pagamento de um agendamento")
-    public ResponseEntity<GetPaymentStatusUseCase.Output> getPaymentStatus(@PathVariable String bookingId) {
+    @Operation(summary = "Consulta o status do pagamento de um agendamento (sincronizando com o Mercado Pago se pendente)")
+    public ResponseEntity<GetPaymentStatusUseCase.Output> getPaymentStatus(
+            @PathVariable String bookingId,
+            @RequestParam(required = false) String paymentId,
+            @RequestParam(required = false, name = "payment_id") String mpPaymentId
+    ) {
         String requesterId = getCurrentUserId();
+        String effectivePaymentId = (paymentId != null && !paymentId.isBlank()) ? paymentId : mpPaymentId;
         return ResponseEntity.ok(getPaymentStatusUseCase.execute(
-                new GetPaymentStatusUseCase.Input(bookingId, requesterId)
+                new GetPaymentStatusUseCase.Input(bookingId, requesterId, effectivePaymentId)
         ));
     }
 
