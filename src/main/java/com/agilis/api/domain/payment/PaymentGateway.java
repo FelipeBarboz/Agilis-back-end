@@ -2,6 +2,7 @@ package com.agilis.api.domain.payment;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 public interface PaymentGateway {
 
@@ -37,4 +38,6 @@ public interface PaymentGateway {
     PreferenceResult createPreference(CreatePreferenceCommand command);
 
     PaymentDetails getPaymentDetails(String paymentId);
+
+    Optional<PaymentDetails> findLatestPaymentByExternalReference(String externalReference);
 }

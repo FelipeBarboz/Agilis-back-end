@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class MercadoPagoPaymentGatewayAdapter implements PaymentGateway {
 
@@ -76,6 +77,25 @@ public class MercadoPagoPaymentGatewayAdapter implements PaymentGateway {
             throw new IllegalStateException("Falha ao consultar pagamento no Mercado Pago com ID: " + paymentId);
         }
 
+        return toPaymentDetails(response);
+    }
+
+    @Override
+    public Optional<PaymentDetails> findLatestPaymentByExternalReference(String externalReference) {
+        MpPaymentSearchResponse response = restClient.get()
+                .uri("/v1/payments/search?external_reference={ref}&sort=date_created&criteria=desc&limit=1", externalReference)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(MpPaymentSearchResponse.class);
+
+        if (response == null || response.results() == null || response.results().isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(toPaymentDetails(response.results().get(0)));
+    }
+
+    private PaymentDetails toPaymentDetails(MpPaymentResponse response) {
         LocalDateTime dateApproved = null;
         if (response.dateApproved() != null) {
             try {
@@ -94,6 +114,9 @@ public class MercadoPagoPaymentGatewayAdapter implements PaymentGateway {
                 dateApproved
         );
     }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record MpPaymentSearchResponse(List<MpPaymentResponse> results) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record MpPreferenceResponse(
