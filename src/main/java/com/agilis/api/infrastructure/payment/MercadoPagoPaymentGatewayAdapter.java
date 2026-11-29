@@ -95,6 +95,16 @@ public class MercadoPagoPaymentGatewayAdapter implements PaymentGateway {
         return Optional.of(toPaymentDetails(response.results().get(0)));
     }
 
+    @Override
+    public void refundPayment(String paymentId) {
+        restClient.post()
+                .uri("/v1/payments/{id}/refunds", paymentId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of())
+                .retrieve()
+                .toBodilessEntity();
+    }
+
     private PaymentDetails toPaymentDetails(MpPaymentResponse response) {
         LocalDateTime dateApproved = null;
         if (response.dateApproved() != null) {

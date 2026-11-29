@@ -76,6 +76,10 @@ public class Booking {
         this.refundStatus = RefundStatus.PROCESSING;
     }
 
+    public void completeRefund() {
+        this.refundStatus = RefundStatus.COMPLETED;
+    }
+
     public void complete() { validateTransition(BookingStatus.COMPLETED); this.status = BookingStatus.COMPLETED; }
 
     // usado só em booking já CONCLUIDO

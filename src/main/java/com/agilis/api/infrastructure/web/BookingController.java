@@ -23,6 +23,7 @@ public class BookingController {
     private final GetBookingUseCase getBookingUseCase;
     private final GetStoreDailyBookingsOverviewUseCase getStoreDailyBookingsOverviewUseCase;
     private final GetStoreMonthlyCalendarUseCase getStoreMonthlyCalendarUseCase;
+    private final GetEmployeeCalendarBookingsUseCase getEmployeeCalendarBookingsUseCase;
 
     public BookingController(
             CreateBookingUseCase createBookingUseCase,
@@ -32,7 +33,8 @@ public class BookingController {
             GetStoreBookingsUseCase getStoreBookingsUseCase,
             GetBookingUseCase getBookingUseCase,
             GetStoreDailyBookingsOverviewUseCase getStoreDailyBookingsOverviewUseCase,
-            GetStoreMonthlyCalendarUseCase getStoreMonthlyCalendarUseCase
+            GetStoreMonthlyCalendarUseCase getStoreMonthlyCalendarUseCase,
+            GetEmployeeCalendarBookingsUseCase getEmployeeCalendarBookingsUseCase
     ) {
         this.createBookingUseCase  = createBookingUseCase;
         this.cancelBookingUseCase  = cancelBookingUseCase;
@@ -42,6 +44,7 @@ public class BookingController {
         this.getBookingUseCase     = getBookingUseCase;
         this.getStoreDailyBookingsOverviewUseCase = getStoreDailyBookingsOverviewUseCase;
         this.getStoreMonthlyCalendarUseCase = getStoreMonthlyCalendarUseCase;
+        this.getEmployeeCalendarBookingsUseCase = getEmployeeCalendarBookingsUseCase;
     }
 
     @PostMapping
@@ -73,6 +76,19 @@ public class BookingController {
     public ResponseEntity<List<GetBookingUseCase.Output>> getMyBookings() {
         String clientId = getCurrentUserId();
         return ResponseEntity.ok(getBookingUseCase.executeByClient(clientId));
+    }
+
+    @GetMapping("/employee/my")
+    @Operation(summary = "Lista a agenda de atendimentos do funcionário autenticado")
+    public ResponseEntity<List<GetEmployeeCalendarBookingsUseCase.Output>> getMyEmployeeCalendar(
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(required = false) String storeId
+    ) {
+        String employeeId = getCurrentUserId();
+        return ResponseEntity.ok(getEmployeeCalendarBookingsUseCase.execute(
+                new GetEmployeeCalendarBookingsUseCase.Input(employeeId, startDate, endDate, storeId)
+        ));
     }
 
     @GetMapping("/service/{serviceId}")

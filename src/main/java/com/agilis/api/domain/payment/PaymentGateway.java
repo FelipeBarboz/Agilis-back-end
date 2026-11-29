@@ -40,4 +40,6 @@ public interface PaymentGateway {
     PaymentDetails getPaymentDetails(String paymentId);
 
     Optional<PaymentDetails> findLatestPaymentByExternalReference(String externalReference);
+
+    void refundPayment(String paymentId);
 }

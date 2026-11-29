@@ -29,6 +29,7 @@ import com.agilis.api.application.support.CreateSupportMessageUseCase;
 import com.agilis.api.application.user.AcceptTermsUseCase;
 import com.agilis.api.application.user.AddAddressUseCase;
 import com.agilis.api.application.user.DeleteUserImageUseCase;
+import com.agilis.api.application.user.GetAuthMeUseCase;
 import com.agilis.api.application.user.GetTermsStatusUseCase;
 import com.agilis.api.application.user.RegisterClientUseCase;
 import com.agilis.api.application.user.SetUserProfileImageUseCase;
@@ -837,9 +838,20 @@ public class BeanConfig {
     @Bean
     public DeleteServiceUseCase deleteServiceUseCase(
             ServiceRepository serviceRepository,
-            StoreMembershipRepository storeMembershipRepository
+            StoreMembershipRepository storeMembershipRepository,
+            BookingRepository bookingRepository,
+            PaymentRepository paymentRepository,
+            PaymentGateway paymentGateway,
+            WebhookDispatcher webhookDispatcher
     ) {
-        return new DeleteServiceUseCase(serviceRepository, storeMembershipRepository);
+        return new DeleteServiceUseCase(
+                serviceRepository,
+                storeMembershipRepository,
+                bookingRepository,
+                paymentRepository,
+                paymentGateway,
+                webhookDispatcher
+        );
     }
 
     @Bean
@@ -1077,6 +1089,23 @@ public class BeanConfig {
     @Bean
     public DeleteUserImageUseCase deleteUserImageUseCase(UserImageRepository userImageRepository) {
         return new DeleteUserImageUseCase(userImageRepository);
+    }
+
+    @Bean
+    public GetAuthMeUseCase getAuthMeUseCase(
+            StoreMembershipRepository storeMembershipRepository,
+            PlatformAdminRepository platformAdminRepository
+    ) {
+        return new GetAuthMeUseCase(storeMembershipRepository, platformAdminRepository);
+    }
+
+    @Bean
+    public GetEmployeeCalendarBookingsUseCase getEmployeeCalendarBookingsUseCase(
+            BookingRepository bookingRepository,
+            ServiceRepository serviceRepository,
+            UserRepository userRepository
+    ) {
+        return new GetEmployeeCalendarBookingsUseCase(bookingRepository, serviceRepository, userRepository);
     }
 
     // Jwt

@@ -16,6 +16,13 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
 
     List<ServiceEntity> findAllByStoreId(UUID storeId);
 
+    List<ServiceEntity> findAllByStoreIdAndDeletedAtIsNull(UUID storeId);
+
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE services SET deleted_at = NOW() WHERE id = :id", nativeQuery = true)
+    void softDeleteById(@Param("id") UUID id);
+
     @Query(
             value = """
         SELECT
@@ -47,7 +54,8 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
             JOIN bookings b ON b.id = r.booking_id
             GROUP BY b.service_id
         ) rev ON rev.service_id = s.id
-        WHERE (
+        WHERE s.deleted_at IS NULL
+          AND (
             :city IS NULL
             OR su.city ILIKE CONCAT('%', CAST(:city AS text), '%')
             OR EXISTS (
@@ -76,7 +84,8 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
             JOIN bookings b ON b.id = r.booking_id
             GROUP BY b.service_id
         ) rev ON rev.service_id = s.id
-        WHERE (
+        WHERE s.deleted_at IS NULL
+          AND (
             :city IS NULL
             OR su.city ILIKE CONCAT('%', CAST(:city AS text), '%')
             OR EXISTS (
@@ -128,9 +137,10 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
             JOIN bookings b ON b.id = r.booking_id
             GROUP BY b.service_id
         ) rev ON rev.service_id = s.id
+        WHERE s.deleted_at IS NULL
         ORDER BY s.view_count DESC
         """,
-            countQuery = "SELECT COUNT(*) FROM services",
+            countQuery = "SELECT COUNT(*) FROM services WHERE deleted_at IS NULL",
             nativeQuery = true
     )
     Page<ServiceSearchProjection> findMostVisited(Pageable pageable);
@@ -158,12 +168,15 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
             GROUP BY b.service_id
             HAVING COUNT(r.id) > 0
         ) rev ON rev.service_id = s.id
+        WHERE s.deleted_at IS NULL
         ORDER BY avgRating DESC, reviewCount DESC
         """,
             countQuery = """
         SELECT COUNT(DISTINCT b.service_id)
         FROM reviews r
         JOIN bookings b ON b.id = r.booking_id
+        JOIN services s ON s.id = b.service_id
+        WHERE s.deleted_at IS NULL
         """,
             nativeQuery = true
     )
@@ -198,9 +211,10 @@ public interface ServiceJpaRepository extends JpaRepository<ServiceEntity, UUID>
             WHERE status != 'CANCELLED'
             GROUP BY service_id
         ) hires ON hires.service_id = s.id
+        WHERE s.deleted_at IS NULL
         ORDER BY hireCount DESC
         """,
-            countQuery = "SELECT COUNT(*) FROM services",
+            countQuery = "SELECT COUNT(*) FROM services WHERE deleted_at IS NULL",
             nativeQuery = true
     )
     Page<ServiceSearchProjection> findMostHired(Pageable pageable);

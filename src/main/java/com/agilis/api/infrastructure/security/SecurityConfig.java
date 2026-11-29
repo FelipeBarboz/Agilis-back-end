@@ -71,6 +71,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/stores/*/invites/**").authenticated()
                         .requestMatchers("/api/v1/terms/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register/client").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/session", "/api/v1/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/stores/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/services/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/store-invites/*").permitAll()
