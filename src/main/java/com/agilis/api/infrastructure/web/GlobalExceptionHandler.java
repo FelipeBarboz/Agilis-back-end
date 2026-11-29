@@ -19,9 +19,14 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
-    //Violações de regra de negócio: 422 Unprocessable Entity.
+    //Violações de regra de negócio: 422 Unprocessable Entity (ou 403 Forbidden para erros de permissão).
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalState(IllegalStateException ex) {
+        String msg = ex.getMessage() != null ? ex.getMessage().toLowerCase() : "";
+        if (msg.contains("permission") || msg.contains("permissão") || msg.contains("autorizad")
+                || msg.contains("apenas administradores") || msg.contains("apenas o cliente")) {
+            return buildResponse(HttpStatus.FORBIDDEN, ex.getMessage());
+        }
         return buildResponse(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
     }
 

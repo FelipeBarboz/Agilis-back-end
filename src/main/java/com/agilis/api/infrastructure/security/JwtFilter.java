@@ -2,6 +2,7 @@ package com.agilis.api.infrastructure.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -37,17 +38,12 @@ public class JwtFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
-        String header = request.getHeader("Authorization");
-        System.out.println("Authorization header: " + header);
+        String token = extractToken(request);
 
-        if (header == null || !header.startsWith("Bearer ")) {
-            System.out.println("Header ausente ou inválido");
+        if (token == null || token.isBlank()) {
             chain.doFilter(request, response);
             return;
         }
-
-        String token = header.substring(7);
-        System.out.println("Token recebido: " + token.substring(0, 20) + "...");
 
         try {
             String userId = jwtService.extractUserId(token);
@@ -55,12 +51,29 @@ public class JwtFilter extends OncePerRequestFilter {
                     new UsernamePasswordAuthenticationToken(userId, null, List.of());
             SecurityContextHolder.getContext().setAuthentication(authentication);
         } catch (Exception e) {
-            System.out.println("Falha na autenticação: " + e.getMessage());
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.getWriter().write("Token inválido ou expirado");
             return;
         }
 
         chain.doFilter(request, response);
+    }
+
+    private String extractToken(HttpServletRequest request) {
+        String header = request.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            return header.substring(7);
+        }
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("agilis_access_token".equals(cookie.getName()) || "access_token".equals(cookie.getName())) {
+                    if (cookie.getValue() != null && !cookie.getValue().isBlank()) {
+                        return cookie.getValue();
+                    }
+                }
+            }
+        }
+        return null;
     }
 }
