@@ -837,9 +837,20 @@ public class BeanConfig {
     @Bean
     public DeleteServiceUseCase deleteServiceUseCase(
             ServiceRepository serviceRepository,
-            StoreMembershipRepository storeMembershipRepository
+            StoreMembershipRepository storeMembershipRepository,
+            BookingRepository bookingRepository,
+            PaymentRepository paymentRepository,
+            PaymentGateway paymentGateway,
+            WebhookDispatcher webhookDispatcher
     ) {
-        return new DeleteServiceUseCase(serviceRepository, storeMembershipRepository);
+        return new DeleteServiceUseCase(
+                serviceRepository,
+                storeMembershipRepository,
+                bookingRepository,
+                paymentRepository,
+                paymentGateway,
+                webhookDispatcher
+        );
     }
 
     @Bean

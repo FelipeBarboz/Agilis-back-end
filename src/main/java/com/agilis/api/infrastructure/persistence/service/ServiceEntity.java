@@ -48,5 +48,8 @@ public class ServiceEntity {
     @Convert(converter = ServiceCategoryConverter.class)
     @Column(nullable = false)
     private ServiceCategory category;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 }
 

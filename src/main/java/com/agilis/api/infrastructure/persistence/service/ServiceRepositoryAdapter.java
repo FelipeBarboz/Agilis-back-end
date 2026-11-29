@@ -27,7 +27,7 @@ public class ServiceRepositoryAdapter implements ServiceRepository {
 
     @Override
     public List<Service> findAllByStoreId(UUID storeId) {
-        return jpaRepository.findAllByStoreId(storeId)
+        return jpaRepository.findAllByStoreIdAndDeletedAtIsNull(storeId)
                 .stream()
                 .map(this::toDomain)
                 .toList();
@@ -35,7 +35,7 @@ public class ServiceRepositoryAdapter implements ServiceRepository {
 
     @Override
     public void deleteById(UUID id) {
-        jpaRepository.deleteById(id);
+        jpaRepository.softDeleteById(id);
     }
 
     private ServiceEntity toEntity(Service service) {
