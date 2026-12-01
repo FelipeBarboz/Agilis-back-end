@@ -64,6 +64,9 @@ public class AcceptStoreInviteUseCase {
                 invite.getRole(),
                 invite.getCreatedBy()
         );
+        if (invite.getPositionId() != null && membership.getRole() != StoreRole.OWNER) {
+            membership.assignPosition(invite.getPositionId());
+        }
         storeMembershipRepository.save(membership);
 
         invite.consume();
@@ -86,7 +89,8 @@ public class AcceptStoreInviteUseCase {
                 userId.toString(),
                 user.getName(),
                 user.getEmail(),
-                membership.getRole().name()
+                membership.getRole().name(),
+                membership.getPositionId() != null ? membership.getPositionId().toString() : null
         );
     }
 
@@ -100,6 +104,7 @@ public class AcceptStoreInviteUseCase {
             String userId,
             String name,
             String email,
-            String role
+            String role,
+            String positionId
     ) {}
 }

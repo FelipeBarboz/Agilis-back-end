@@ -42,6 +42,7 @@ public class StoreInviteRepositoryAdapter implements StoreInviteRepository {
         entity.setStoreId(invite.getStoreId());
         entity.setCode(invite.getCode());
         entity.setRole(invite.getRole());
+        entity.setPositionId(invite.getPositionId());
         entity.setCreatedBy(invite.getCreatedBy());
         entity.setExpiresAt(invite.getExpiresAt());
         entity.setMaxUses(invite.getMaxUses());
@@ -57,6 +58,7 @@ public class StoreInviteRepositoryAdapter implements StoreInviteRepository {
                 entity.getStoreId(),
                 entity.getCode(),
                 entity.getRole(),
+                entity.getPositionId(),
                 entity.getCreatedBy(),
                 entity.getExpiresAt(),
                 entity.getMaxUses(),

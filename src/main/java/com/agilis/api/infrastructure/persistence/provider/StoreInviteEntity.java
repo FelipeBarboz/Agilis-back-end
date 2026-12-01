@@ -29,6 +29,9 @@ public class StoreInviteEntity {
     @Column(nullable = false, length = 50)
     private StoreRole role;
 
+    @Column(name = "position_id")
+    private UUID positionId;
+
     @Column(name = "created_by", nullable = false)
     private UUID createdBy;
 

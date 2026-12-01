@@ -12,6 +12,7 @@ public class StoreInvite {
     private final UUID storeId;
     private final String code;
     private final StoreRole role;
+    private final UUID positionId;
     private final UUID createdBy;
     private final LocalDateTime expiresAt;
     private final Integer maxUses;
@@ -24,6 +25,7 @@ public class StoreInvite {
             UUID storeId,
             String code,
             StoreRole role,
+            UUID positionId,
             UUID createdBy,
             LocalDateTime expiresAt,
             Integer maxUses,
@@ -31,16 +33,17 @@ public class StoreInvite {
             StoreInviteStatus status,
             LocalDateTime createdAt
     ) {
-        this.id        = id;
-        this.storeId   = validateStoreId(storeId);
-        this.code      = validateCode(code);
-        this.role      = role != null ? role : StoreRole.EMPLOYEE;
-        this.createdBy = createdBy;
-        this.expiresAt = validateExpiresAt(expiresAt);
-        this.maxUses   = maxUses;
-        this.usedCount = usedCount;
-        this.status    = status != null ? status : StoreInviteStatus.ACTIVE;
-        this.createdAt = createdAt;
+        this.id         = id;
+        this.storeId    = validateStoreId(storeId);
+        this.code       = validateCode(code);
+        this.role       = role != null ? role : StoreRole.EMPLOYEE;
+        this.positionId = positionId;
+        this.createdBy  = createdBy;
+        this.expiresAt  = validateExpiresAt(expiresAt);
+        this.maxUses    = maxUses;
+        this.usedCount  = usedCount;
+        this.status     = status != null ? status : StoreInviteStatus.ACTIVE;
+        this.createdAt  = createdAt;
     }
 
     public static StoreInvite create(
@@ -51,11 +54,24 @@ public class StoreInvite {
             LocalDateTime expiresAt,
             Integer maxUses
     ) {
+        return create(storeId, code, role, null, createdBy, expiresAt, maxUses);
+    }
+
+    public static StoreInvite create(
+            UUID storeId,
+            String code,
+            StoreRole role,
+            UUID positionId,
+            UUID createdBy,
+            LocalDateTime expiresAt,
+            Integer maxUses
+    ) {
         return new StoreInvite(
                 UUID.randomUUID(),
                 storeId,
                 code,
                 role,
+                positionId,
                 createdBy,
                 expiresAt,
                 maxUses,
@@ -77,11 +93,28 @@ public class StoreInvite {
             StoreInviteStatus status,
             LocalDateTime createdAt
     ) {
+        return reconstitute(id, storeId, code, role, null, createdBy, expiresAt, maxUses, usedCount, status, createdAt);
+    }
+
+    public static StoreInvite reconstitute(
+            UUID id,
+            UUID storeId,
+            String code,
+            StoreRole role,
+            UUID positionId,
+            UUID createdBy,
+            LocalDateTime expiresAt,
+            Integer maxUses,
+            int usedCount,
+            StoreInviteStatus status,
+            LocalDateTime createdAt
+    ) {
         return new StoreInvite(
                 id,
                 storeId,
                 code,
                 role,
+                positionId,
                 createdBy,
                 expiresAt,
                 maxUses,
