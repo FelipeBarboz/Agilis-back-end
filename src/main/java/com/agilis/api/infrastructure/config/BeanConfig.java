@@ -470,17 +470,19 @@ public class BeanConfig {
     public GenerateStoreInviteLinkUseCase generateStoreInviteLinkUseCase(
             StoreInviteRepository storeInviteRepository,
             StoreMembershipRepository storeMembershipRepository,
-            ProviderProfileRepository providerProfileRepository
+            ProviderProfileRepository providerProfileRepository,
+            StorePositionRepository storePositionRepository
     ) {
-        return new GenerateStoreInviteLinkUseCase(storeInviteRepository, storeMembershipRepository, providerProfileRepository);
+        return new GenerateStoreInviteLinkUseCase(storeInviteRepository, storeMembershipRepository, providerProfileRepository, storePositionRepository);
     }
 
     @Bean
     public GetStoreInviteInfoUseCase getStoreInviteInfoUseCase(
             StoreInviteRepository storeInviteRepository,
-            ProviderProfileRepository providerProfileRepository
+            ProviderProfileRepository providerProfileRepository,
+            StorePositionRepository storePositionRepository
     ) {
-        return new GetStoreInviteInfoUseCase(storeInviteRepository, providerProfileRepository);
+        return new GetStoreInviteInfoUseCase(storeInviteRepository, providerProfileRepository, storePositionRepository);
     }
 
     @Bean

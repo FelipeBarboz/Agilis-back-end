@@ -46,6 +46,7 @@ public class StoreInviteController {
     ) {
         String requesterId = getCurrentUserId();
         StoreRole role = request != null && request.role() != null ? request.role() : StoreRole.EMPLOYEE;
+        String positionId = request != null ? request.positionId() : null;
         Integer expirationDays = request != null ? request.expirationDays() : null;
         Integer maxUses = request != null ? request.maxUses() : null;
 
@@ -53,6 +54,7 @@ public class StoreInviteController {
                 requesterId,
                 storeId,
                 role,
+                positionId,
                 expirationDays,
                 maxUses
         );
@@ -101,6 +103,7 @@ public class StoreInviteController {
     @Schema(name = "CreateInviteRequest")
     public record CreateInviteRequest(
             StoreRole role,
+            String positionId,
             Integer expirationDays,
             Integer maxUses
     ) {}

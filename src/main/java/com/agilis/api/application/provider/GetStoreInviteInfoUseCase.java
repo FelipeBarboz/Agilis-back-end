@@ -9,13 +9,23 @@ public class GetStoreInviteInfoUseCase {
 
     private final StoreInviteRepository storeInviteRepository;
     private final ProviderProfileRepository providerProfileRepository;
+    private final StorePositionRepository storePositionRepository;
 
     public GetStoreInviteInfoUseCase(
             StoreInviteRepository storeInviteRepository,
             ProviderProfileRepository providerProfileRepository
     ) {
+        this(storeInviteRepository, providerProfileRepository, null);
+    }
+
+    public GetStoreInviteInfoUseCase(
+            StoreInviteRepository storeInviteRepository,
+            ProviderProfileRepository providerProfileRepository,
+            StorePositionRepository storePositionRepository
+    ) {
         this.storeInviteRepository      = storeInviteRepository;
-        this.providerProfileRepository = providerProfileRepository;
+        this.providerProfileRepository  = providerProfileRepository;
+        this.storePositionRepository    = storePositionRepository;
     }
 
     public Output execute(String code) {
@@ -33,6 +43,14 @@ public class GetStoreInviteInfoUseCase {
         ProviderProfile store = providerProfileRepository.findById(invite.getStoreId())
                 .orElseThrow(() -> new IllegalArgumentException("Loja não encontrada."));
 
+        String positionId = invite.getPositionId() != null ? invite.getPositionId().toString() : null;
+        String positionTitle = null;
+        if (invite.getPositionId() != null && storePositionRepository != null) {
+            positionTitle = storePositionRepository.findById(invite.getPositionId())
+                    .map(StorePosition::getTitle)
+                    .orElse(null);
+        }
+
         return new Output(
                 invite.getCode(),
                 store.getId().toString(),
@@ -41,6 +59,8 @@ public class GetStoreInviteInfoUseCase {
                 store.getProfileImgUrl(),
                 store.getDescription(),
                 invite.getRole().name(),
+                positionId,
+                positionTitle,
                 invite.getExpiresAt()
         );
     }
@@ -54,6 +74,8 @@ public class GetStoreInviteInfoUseCase {
             String storeProfileImgUrl,
             String storeDescription,
             String role,
+            String positionId,
+            String positionTitle,
             LocalDateTime expiresAt
     ) {}
 }

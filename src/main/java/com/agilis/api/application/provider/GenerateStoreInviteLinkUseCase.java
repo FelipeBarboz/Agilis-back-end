@@ -16,15 +16,26 @@ public class GenerateStoreInviteLinkUseCase {
     private final StoreInviteRepository storeInviteRepository;
     private final StoreMembershipRepository storeMembershipRepository;
     private final ProviderProfileRepository providerProfileRepository;
+    private final StorePositionRepository storePositionRepository;
 
     public GenerateStoreInviteLinkUseCase(
             StoreInviteRepository storeInviteRepository,
             StoreMembershipRepository storeMembershipRepository,
             ProviderProfileRepository providerProfileRepository
     ) {
-        this.storeInviteRepository       = storeInviteRepository;
+        this(storeInviteRepository, storeMembershipRepository, providerProfileRepository, null);
+    }
+
+    public GenerateStoreInviteLinkUseCase(
+            StoreInviteRepository storeInviteRepository,
+            StoreMembershipRepository storeMembershipRepository,
+            ProviderProfileRepository providerProfileRepository,
+            StorePositionRepository storePositionRepository
+    ) {
+        this.storeInviteRepository      = storeInviteRepository;
         this.storeMembershipRepository  = storeMembershipRepository;
         this.providerProfileRepository  = providerProfileRepository;
+        this.storePositionRepository    = storePositionRepository;
     }
 
     public Output execute(Input input) {
@@ -51,6 +62,18 @@ public class GenerateStoreInviteLinkUseCase {
             throw new IllegalStateException("Only the store owner can generate invite links for admin role.");
         }
 
+        UUID positionId = null;
+        if (input.positionId() != null && !input.positionId().isBlank()) {
+            positionId = UUID.fromString(input.positionId());
+            if (storePositionRepository != null) {
+                StorePosition position = storePositionRepository.findById(positionId)
+                        .orElseThrow(() -> new IllegalArgumentException("Cargo não encontrado."));
+                if (!position.getStoreId().equals(storeId)) {
+                    throw new IllegalArgumentException("Este cargo não pertence a esta loja.");
+                }
+            }
+        }
+
         int days = (input.expirationDays() != null && input.expirationDays() > 0) ? input.expirationDays() : 7;
         LocalDateTime expiresAt = LocalDateTime.now().plusDays(days);
 
@@ -60,6 +83,7 @@ public class GenerateStoreInviteLinkUseCase {
                 storeId,
                 code,
                 role,
+                positionId,
                 requesterId,
                 expiresAt,
                 input.maxUses()
@@ -75,6 +99,7 @@ public class GenerateStoreInviteLinkUseCase {
                 code,
                 invitePath,
                 invite.getRole().name(),
+                positionId != null ? positionId.toString() : null,
                 invite.getExpiresAt(),
                 invite.getMaxUses()
         );
@@ -102,9 +127,14 @@ public class GenerateStoreInviteLinkUseCase {
             String requesterId,
             String storeId,
             StoreRole role,
+            String positionId,
             Integer expirationDays,
             Integer maxUses
-    ) {}
+    ) {
+        public Input(String requesterId, String storeId, StoreRole role, Integer expirationDays, Integer maxUses) {
+            this(requesterId, storeId, role, null, expirationDays, maxUses);
+        }
+    }
 
     @Schema(name = "GenerateStoreInviteOutput")
     public record Output(
@@ -113,6 +143,7 @@ public class GenerateStoreInviteLinkUseCase {
             String code,
             String invitePath,
             String role,
+            String positionId,
             LocalDateTime expiresAt,
             Integer maxUses
     ) {}
