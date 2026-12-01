@@ -491,9 +491,10 @@ public class BeanConfig {
             StoreMembershipRepository storeMembershipRepository,
             ClientRepository clientRepository,
             UserRepository userRepository,
-            WebhookDispatcher webhookDispatcher
+            WebhookDispatcher webhookDispatcher,
+            StorePositionRepository storePositionRepository
     ) {
-        return new AcceptStoreInviteUseCase(storeInviteRepository, storeMembershipRepository, clientRepository, userRepository, webhookDispatcher);
+        return new AcceptStoreInviteUseCase(storeInviteRepository, storeMembershipRepository, clientRepository, userRepository, webhookDispatcher, storePositionRepository);
     }
 
     @Bean
@@ -784,9 +785,10 @@ public class BeanConfig {
     public InviteMemberUseCase inviteMemberUseCase(
             StoreMembershipRepository storeMembershipRepository,
             UserRepository userRepository,
-            WebhookDispatcher webhookDispatcher
+            WebhookDispatcher webhookDispatcher,
+            StorePositionRepository storePositionRepository
     ) {
-        return new InviteMemberUseCase(storeMembershipRepository, userRepository, webhookDispatcher);
+        return new InviteMemberUseCase(storeMembershipRepository, userRepository, webhookDispatcher, storePositionRepository);
     }
 
     @Bean

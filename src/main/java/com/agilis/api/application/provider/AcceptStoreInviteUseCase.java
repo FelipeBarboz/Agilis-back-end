@@ -18,6 +18,7 @@ public class AcceptStoreInviteUseCase {
     private final ClientRepository clientRepository;
     private final UserRepository userRepository;
     private final WebhookDispatcher webhookDispatcher;
+    private final StorePositionRepository storePositionRepository;
 
     public AcceptStoreInviteUseCase(
             StoreInviteRepository storeInviteRepository,
@@ -26,11 +27,23 @@ public class AcceptStoreInviteUseCase {
             UserRepository userRepository,
             WebhookDispatcher webhookDispatcher
     ) {
+        this(storeInviteRepository, storeMembershipRepository, clientRepository, userRepository, webhookDispatcher, null);
+    }
+
+    public AcceptStoreInviteUseCase(
+            StoreInviteRepository storeInviteRepository,
+            StoreMembershipRepository storeMembershipRepository,
+            ClientRepository clientRepository,
+            UserRepository userRepository,
+            WebhookDispatcher webhookDispatcher,
+            StorePositionRepository storePositionRepository
+    ) {
         this.storeInviteRepository      = storeInviteRepository;
         this.storeMembershipRepository  = storeMembershipRepository;
         this.clientRepository           = clientRepository;
         this.userRepository             = userRepository;
         this.webhookDispatcher          = webhookDispatcher;
+        this.storePositionRepository    = storePositionRepository;
     }
 
     public Output execute(Input input) {
@@ -83,6 +96,14 @@ public class AcceptStoreInviteUseCase {
                 )
         );
 
+        String positionId = membership.getPositionId() != null ? membership.getPositionId().toString() : null;
+        String positionTitle = null;
+        if (membership.getPositionId() != null && storePositionRepository != null) {
+            positionTitle = storePositionRepository.findById(membership.getPositionId())
+                    .map(StorePosition::getTitle)
+                    .orElse(null);
+        }
+
         return new Output(
                 membership.getId().toString(),
                 invite.getStoreId().toString(),
@@ -90,7 +111,8 @@ public class AcceptStoreInviteUseCase {
                 user.getName(),
                 user.getEmail(),
                 membership.getRole().name(),
-                membership.getPositionId() != null ? membership.getPositionId().toString() : null
+                positionId,
+                positionTitle
         );
     }
 
@@ -105,6 +127,7 @@ public class AcceptStoreInviteUseCase {
             String name,
             String email,
             String role,
-            String positionId
+            String positionId,
+            String positionTitle
     ) {}
 }
