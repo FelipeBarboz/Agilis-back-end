@@ -43,7 +43,8 @@ public class StoreController {
                 requesterId,
                 storeId,
                 input.providerEmail(),
-                input.role()
+                input.role(),
+                input.positionId()
         );
         return ResponseEntity.ok(inviteMemberUseCase.execute(inputWithRequester));
     }
