@@ -27,7 +27,7 @@ public class ReviewRepositoryAdapter implements ReviewRepository {
 
     @Override
     public List<Review> findAllByReviewedId(UUID reviewedId) {
-        return jpaRepository.findAllByReviewedId(reviewedId)
+        return jpaRepository.findAllByReviewedIdOrServiceId(reviewedId)
                 .stream()
                 .map(this::toDomain)
                 .toList();
