@@ -766,9 +766,10 @@ public class BeanConfig {
     @Bean
     public GetMyStoresUseCase getMyStoresUseCase(
             StoreMembershipRepository storeMembershipRepository,
-            ProviderProfileRepository providerProfileRepository
+            ProviderProfileRepository providerProfileRepository,
+            StorePositionRepository storePositionRepository
     ) {
-        return new GetMyStoresUseCase(storeMembershipRepository, providerProfileRepository);
+        return new GetMyStoresUseCase(storeMembershipRepository, providerProfileRepository, storePositionRepository);
     }
 
     @Bean
