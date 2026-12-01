@@ -758,8 +758,8 @@ public class BeanConfig {
     }
 
     @Bean
-    public GetReviewUseCase getReviewUseCase(ReviewRepository reviewRepository) {
-        return new GetReviewUseCase(reviewRepository);
+    public GetReviewUseCase getReviewUseCase(ReviewRepository reviewRepository, UserRepository userRepository) {
+        return new GetReviewUseCase(reviewRepository, userRepository);
     }
 
     //  USE CASES — PROVIDER
