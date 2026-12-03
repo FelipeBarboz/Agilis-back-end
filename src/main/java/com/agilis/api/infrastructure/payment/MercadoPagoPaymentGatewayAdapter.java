@@ -41,6 +41,10 @@ public class MercadoPagoPaymentGatewayAdapter implements PaymentGateway {
                         "name", command.payerName() != null ? command.payerName() : "Cliente",
                         "email", command.payerEmail() != null ? command.payerEmail() : "cliente@agilis.com"
                 ),
+                "payment_methods", Map.of(
+                        "excluded_payment_types", List.of(),
+                        "excluded_payment_methods", List.of()
+                ),
                 "back_urls", Map.of(
                         "success", command.backUrlSuccess(),
                         "failure", command.backUrlFailure(),
