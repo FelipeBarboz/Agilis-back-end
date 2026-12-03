@@ -16,5 +16,6 @@ public enum ServiceCategory {
     PET,
     VIDRACARIA,
     GAS,
-    LAVANDERIA
+    LAVANDERIA,
+    ESTETICA
 }
